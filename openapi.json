@@ -97,6 +97,14 @@
         }
       }
     },
+    "/api/v1/employees/{id}/promote": {  
+        "post": {
+            "summary": "Promover empleado",
+            "tags": ["Employees"],
+            "operationId": "promoteEmployee"
+        }
+    },
+
     "/api/v1/employees/{id}": {
       "get": {
         "tags": ["Employees"],
