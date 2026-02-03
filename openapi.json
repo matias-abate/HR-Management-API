@@ -1,0 +1,374 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HR Management API",
+    "description": "API para gestión de empleados y departamentos",
+    "version": "1.0.0",
+    "contact": {
+      "name": "TSoft Global",
+      "email": "api@tsoftglobal.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.ejemplo.com",
+      "description": "Producción"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Desarrollo"
+    }
+  ],
+  "tags": [
+    {"name": "Health", "description": "Estado del servicio"},
+    {"name": "Employees", "description": "Gestión de empleados"},
+    {"name": "Departments", "description": "Gestión de departamentos"},
+    {"name": "Reports", "description": "Reportes y estadísticas"}
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Verificar estado del servicio",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Servicio OK",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/HealthResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/employees": {
+      "get": {
+        "tags": ["Employees"],
+        "summary": "Listar empleados",
+        "operationId": "listEmployees",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "default": 1}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "default": 10}},
+          {"name": "departmentId", "in": "query", "schema": {"type": "integer"}},
+          {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["active", "inactive"]}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de empleados",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/EmployeeListResponse"}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Employees"],
+        "summary": "Crear empleado",
+        "operationId": "createEmployee",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateEmployeeRequest"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Empleado creado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Employee"}
+              }
+            }
+          },
+          "400": {
+            "description": "Error de validación",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Error"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{id}": {
+      "get": {
+        "tags": ["Employees"],
+        "summary": "Obtener empleado por ID",
+        "operationId": "getEmployee",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Empleado encontrado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/EmployeeDetail"}
+              }
+            }
+          },
+          "404": {
+            "description": "Empleado no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Error"}
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Employees"],
+        "summary": "Actualizar empleado",
+        "operationId": "updateEmployee",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UpdateEmployeeRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Empleado actualizado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Employee"}
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Employees"],
+        "summary": "Eliminar empleado",
+        "operationId": "deleteEmployee",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Empleado eliminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "id": {"type": "integer"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/departments": {
+      "get": {
+        "tags": ["Departments"],
+        "summary": "Listar departamentos",
+        "operationId": "listDepartments",
+        "parameters": [
+          {"name": "includeStats", "in": "query", "schema": {"type": "boolean"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de departamentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {"$ref": "#/components/schemas/Department"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/summary": {
+      "get": {
+        "tags": ["Reports"],
+        "summary": "Resumen ejecutivo",
+        "operationId": "getSummaryReport",
+        "responses": {
+          "200": {
+            "description": "Reporte generado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/SummaryReport"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string", "example": "healthy"},
+          "timestamp": {"type": "string", "format": "date-time"},
+          "version": {"type": "string", "example": "1.0.0"},
+          "uptime": {"type": "integer"}
+        }
+      },
+      "Employee": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "firstName": {"type": "string"},
+          "lastName": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "departmentId": {"type": "integer"},
+          "position": {"type": "string"},
+          "salary": {"type": "number"},
+          "hireDate": {"type": "string", "format": "date"},
+          "status": {"type": "string", "enum": ["active", "inactive", "on_leave"]}
+        }
+      },
+      "EmployeeDetail": {
+        "allOf": [
+          {"$ref": "#/components/schemas/Employee"},
+          {
+            "type": "object",
+            "properties": {
+              "department": {"$ref": "#/components/schemas/DepartmentBasic"}
+            }
+          }
+        ]
+      },
+      "DepartmentBasic": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "code": {"type": "string"}
+        }
+      },
+      "CreateEmployeeRequest": {
+        "type": "object",
+        "required": ["firstName", "lastName", "email", "departmentId", "position"],
+        "properties": {
+          "firstName": {"type": "string"},
+          "lastName": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "departmentId": {"type": "integer"},
+          "position": {"type": "string"},
+          "salary": {"type": "number"}
+        }
+      },
+      "UpdateEmployeeRequest": {
+        "type": "object",
+        "properties": {
+          "firstName": {"type": "string"},
+          "lastName": {"type": "string"},
+          "email": {"type": "string"},
+          "departmentId": {"type": "integer"},
+          "position": {"type": "string"},
+          "salary": {"type": "number"},
+          "status": {"type": "string", "enum": ["active", "inactive", "on_leave"]}
+        }
+      },
+      "EmployeeListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/Employee"}
+          },
+          "pagination": {"$ref": "#/components/schemas/Pagination"}
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "integer"},
+          "page": {"type": "integer"},
+          "limit": {"type": "integer"},
+          "totalPages": {"type": "integer"}
+        }
+      },
+      "Department": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "code": {"type": "string"},
+          "manager": {"type": "string"},
+          "budget": {"type": "number"},
+          "active": {"type": "boolean"},
+          "stats": {"$ref": "#/components/schemas/DepartmentStats"}
+        }
+      },
+      "DepartmentStats": {
+        "type": "object",
+        "properties": {
+          "totalEmployees": {"type": "integer"},
+          "activeEmployees": {"type": "integer"},
+          "averageSalary": {"type": "number"}
+        }
+      },
+      "SummaryReport": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {"type": "string", "format": "date-time"},
+          "organization": {
+            "type": "object",
+            "properties": {
+              "totalEmployees": {"type": "integer"},
+              "activeEmployees": {"type": "integer"},
+              "inactiveEmployees": {"type": "integer"},
+              "totalDepartments": {"type": "integer"},
+              "totalPayroll": {"type": "number"},
+              "averageSalary": {"type": "number"}
+            }
+          },
+          "byDepartment": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/DepartmentReport"}
+          }
+        }
+      },
+      "DepartmentReport": {
+        "type": "object",
+        "properties": {
+          "department": {"type": "string"},
+          "code": {"type": "string"},
+          "totalEmployees": {"type": "integer"},
+          "activeEmployees": {"type": "integer"},
+          "totalSalaries": {"type": "number"},
+          "averageSalary": {"type": "number"},
+          "budget": {"type": "number"},
+          "budgetUtilization": {"type": "integer"}
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "code": {"type": "string"},
+          "details": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}
